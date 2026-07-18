@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — Result Calculator</title>
+  <style>
+    :root{
+      --paper: #EDE8DC;
+      --paper-line: #C9C0A9;
+      --ink: #1B2A4A;
+      --ink-soft: #445071;
+      --red: #A8342A;
+      --brass: #97772E;
+      --green: #3C6E47;
+      --white: #FBF9F4;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      min-height: 100vh;
+      padding: 48px 16px 80px;
+      background-image:
+        repeating-linear-gradient(var(--paper) 0 37px, var(--paper-line) 37px 38px);
+      background-position: 0 160px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+    .sheet {
+      max-width: 640px;
+      margin: 0 auto;
+      background: var(--white);
+      border: 1px solid var(--paper-line);
+      box-shadow: 0 1px 0 rgba(27,42,74,0.04), 0 24px 48px -24px rgba(27,42,74,0.25);
+      position: relative;
+    }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      left: 56px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(168,52,42,0.18);
+    }
+
+    header {
+      padding: 40px 40px 28px 76px;
+      border-bottom: 2px solid var(--ink);
+    }
+    .eyebrow {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--brass);
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-weight: 700;
+      font-size: 30px;
+      line-height: 1.15;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+    h2 {
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-size: 20px;
+      margin: 4px 0 8px;
+      color: var(--ink);
+    }
+    .sub {
+      font-size: 14px;
+      color: var(--ink-soft);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .register {
+      padding: 8px 40px 8px 76px;
+    }
+    .row-head {
+      display: grid;
+      grid-template-columns: 22px 1fr 108px 26px;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 0 10px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      border-bottom: 1px solid var(--paper-line);
+    }
+    .subject-block {
+      border-bottom: 1px solid var(--paper-line);
+    }
+    .subject-block:last-child { border-bottom: none; }
+    .subject-row {
+      display: grid;
+      grid-template-columns: 22px 1fr 108px 26px;
+      gap: 12px;
+      align-items: center;
+      padding: 13px 0 6px;
+    }
+    .max-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 0 0 12px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11px;
+      color: var(--ink-soft);
+    }
+    .max-row select {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      padding: 5px 6px;
+      border: 1px solid var(--paper-line);
+      border-radius: 3px;
+      background: var(--white);
+      color: var(--ink);
+    }
+    .subject-row.excluded .subject-name,
+    .subject-row.excluded .mark-input-wrap { opacity: 0.32; }
+    .subject-row.excluded input.mark { color: var(--ink-soft); pointer-events: none; }
+    .idx {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      color: var(--brass);
+      accent-color: var(--red);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+    .subject-name {
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px dashed transparent;
+      padding: 0;
+      width: 100%;
+      outline: none;
+    }
+    .subject-name:hover, .subject-name:focus { border-bottom-color: var(--paper-line); }
+    .remove-btn {
+      background: none;
+      border: none;
+      color: var(--paper-line);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+      text-align: center;
+      transition: color 0.15s ease;
+    }
+    .remove-btn:hover { color: var(--red); }
+    .remove-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .mark-input-wrap {
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      font-family: 'Courier New', Courier, monospace;
+      color: var(--ink-soft);
+      font-size: 13px;
+      gap: 4px;
+    }
+    input.mark {
+      width: 58px;
+      text-align: right;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--red);
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid var(--paper-line);
+      padding: 4px 2px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input.mark:focus { border-bottom-color: var(--red); }
+    input.mark::placeholder { color: #C9BFAE; font-weight: 500; }
+    input.mark.warn { border-bottom-color: var(--red); animation: warn-flash 0.4s ease; }
+    @keyframes warn-flash {
+      0%, 100% { background: transparent; }
+      30% { background: rgba(168,52,42,0.12); }
+    }
+    .mark-cap-note {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 10.5px;
+      color: var(--red);
+      text-align: right;
+      height: 12px;
+      margin: 2px 0 0;
+      grid-column: 3;
+    }
+
+    .disclaimer {
+      display: none;
+      margin: 6px 0 10px;
+      padding: 8px 12px;
+      background: rgba(168,52,42,0.08);
+      border-left: 3px solid var(--red);
+      border-radius: 2px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--red);
+    }
+    .disclaimer.show { display: block; }
+
+    .maxmarks-toggle {
+      padding: 14px 40px 6px 76px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11px;
+      color: var(--ink-soft);
+    }
+    .maxmarks-toggle button {
+      background: none;
+      border: none;
+      color: var(--brass);
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11px;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .action-row {
+      padding: 8px 40px 32px 76px;
+    }
+    button.calc {
+      width: 100%;
+      padding: 15px;
+      background: var(--ink);
+      color: var(--white);
+      border: none;
+      border-radius: 3px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    button.calc:hover { background: var(--red); }
+
+    .results {
+      border-top: 2px solid var(--ink);
+      padding: 32px 40px 40px 76px;
+      display: none;
+      position: relative;
+    }
+    .results.open { display: block; }
+
+    .target {
+      border-top: 2px solid var(--ink);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 28px;
+      margin-bottom: 8px;
+    }
+    .stat {
+      border-left: 2px solid var(--paper-line);
+      padding-left: 14px;
+    }
+    .stat-label {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin: 0 0 6px;
+    }
+    .stat-value {
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-weight: 700;
+      font-size: 26px;
+      color: var(--ink);
+      margin: 0;
+    }
+    .stat-value.accent { color: var(--red); }
+    .stat-value .unit { font-size: 14px; color: var(--ink-soft); font-weight: 500; }
+
+    .seal {
+      position: absolute;
+      top: 24px;
+      right: 32px;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 2.5px solid var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      color: var(--red);
+      font-family: 'Courier New', Courier, monospace;
+      transform: rotate(-9deg) scale(0.6);
+      opacity: 0;
+      transition: transform 0.45s cubic-bezier(.2,1.4,.4,1), opacity 0.4s ease;
+      background:
+        repeating-radial-gradient(circle, transparent 0 3px, rgba(168,52,42,0.05) 3px 4px);
+    }
+    .seal.show { transform: rotate(-9deg) scale(1); opacity: 1; }
+    .seal .grade {
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1;
+    }
+    .seal .tag {
+      font-size: 8px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .note {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--paper-line);
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--ink-soft);
+    }
+    .note strong { color: var(--ink); }
+
+    .target-section {
+      padding: 28px 40px 36px 76px;
+    }
+
+    .target-input-group {
+      margin-bottom: 14px;
+    }
+
+    .target-input-group label {
+      display: block;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+    }
+
+    .target-input-group select {
+      width: 100%;
+      max-width: 320px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--white);
+      border: 1px solid var(--paper-line);
+      border-radius: 3px;
+      padding: 9px 10px;
+    }
+
+    .target-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    #targetPctInput {
+      width: 100px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--red);
+      background: var(--white);
+      border: 1px solid var(--paper-line);
+      border-radius: 3px;
+      padding: 10px 12px;
+    }
+
+    .target-pct-unit {
+      font-family: 'Courier New', Courier, monospace;
+      color: var(--ink-soft);
+    }
+
+    #targetBtn {
+      width: auto;
+      padding: 12px 22px;
+    }
+
+    #targetMsg {
+      color: var(--ink-soft);
+      background: rgba(27,42,74,0.05);
+      border-left-color: var(--ink);
+    }
+
+    #targetResult {
+      display: none;
+      margin-top: 18px;
+      border-left: 2px solid var(--paper-line);
+      padding-left: 14px;
+    }
+
+    #targetAvgOut {
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-weight: 700;
+      font-size: 26px;
+      color: var(--red);
+      margin: 0 0 10px;
+    }
+
+    #targetDetailOut {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    footer.foot {
+      text-align: center;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: #9C9484;
+      margin-top: 22px;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <p class="eyebrow">Academic Register · No. 08</p>
+      <h1>Result Calculator</h1>
+      <p class="sub">Tick the subjects you want counted, or simply leave a subject's marks blank to skip it. Total, average, percentage and estimated percentile are worked out only from the subjects you've selected and filled in.</p>
+    </header>
+
+    <div class="register">
+      <div class="row-head">
+        <span></span>
+        <span>Subject</span>
+        <span style="text-align:right;">Marks</span>
+        <span></span>
+      </div>
+      <div id="subjectRows"></div>
+    </div>
+
+    <div class="maxmarks-toggle">
+      Tap the marks dropdown beside each subject to set its own full marks · <button id="addSubjectBtn" type="button">+ add subject</button>
+    </div>
+
+    <div class="action-row">
+      <button class="calc" id="calcBtn" type="button">Tally result</button>
+    </div>
+
+    <div class="results" id="results">
+      <div class="seal" id="seal">
+        <span class="grade" id="sealGrade">A</span>
+        <span class="tag">Grade</span>
+      </div>
+      <div class="stat-grid">
+        <div class="stat" style="grid-column: 1 / -1; border-left: none; padding-left: 0; padding-right: 110px;">
+          <p class="stat-label">Counted subjects</p>
+          <p style="font-family:'Courier New',Courier,monospace;font-size:13px;color:var(--ink-soft);margin:0;line-height:1.6;" id="countedList">—</p>
+        </div>
+        <div class="stat">
+          <p class="stat-label">Total obtained</p>
+          <p class="stat-value" id="totalOut"><span id="totalVal">0</span><span class="unit"> / <span id="totalMaxVal">600</span></span></p>
+        </div>
+        <div class="stat">
+          <p class="stat-label">Average (selected)</p>
+          <p class="stat-value" id="avgOut">0</p>
+        </div>
+        <div class="stat">
+          <p class="stat-label">Percentage (selected)</p>
+          <p class="stat-value accent" id="pctOut">0%</p>
+        </div>
+        <div class="stat">
+          <p class="stat-label">Percentile (selected)</p>
+          <p class="stat-value accent" id="percOut">0th</p>
+        </div>
+      </div>
+      <div class="note">
+        <strong>On percentile:</strong> a true percentile needs everyone else's marks to compare against, which this page doesn't have. The figure above is an estimate, assuming your class's scores follow a typical bell curve centred around 50%. Use it as a rough guide, not an official rank.
+      </div>
+    </div>
+
+    <div class="target">
+      <p class="eyebrow" style="padding: 28px 40px 0 76px;">Work backwards</p>
+      <div class="target-section">
+        <h2>What score do I need?</h2>
+        <p class="sub" style="margin: 0 0 18px;">Enter the percentage you're aiming for, and choose how many subjects it should be spread across.</p>
+        <div class="target-input-group">
+          <label for="targetSubjectCount">Across</label>
+          <select id="targetSubjectCount"></select>
+        </div>
+        <div class="target-controls">
+          <input type="number" id="targetPctInput" min="0" max="100" step="0.1" placeholder="e.g. 85">
+          <span class="target-pct-unit">%</span>
+          <button class="calc" id="targetBtn" type="button">Work it out</button>
+        </div>
+        <div class="disclaimer" id="targetMsg"></div>
+        <div id="targetResult">
+          <p class="stat-label" style="font-family:'Courier New',Courier,monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 6px;">Average needed per subject</p>
+          <p id="targetAvgOut">0</p>
+          <p id="targetDetailOut"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">Fill in · Tally · Read your result</footer>
+
+  <script>
+    let nextId = 0;
+    let subjects = ["Biology", "Chemistry", "Physics", "Maths", "English", "Hindi", "ITS", "Computer Science"]
+      .map(name => ({ id: nextId++, name, included: true, mark: '', max: 100 }));
+
+    const rowsEl = document.getElementById('subjectRows');
+
+    function renderTargetOptions() {
+      const sel = document.getElementById('targetSubjectCount');
+      if (!sel) return;
+      const prevValue = sel.value;
+      const selectedCount = subjects.filter(s => s.included).length;
+      const total = subjects.length;
+
+      let opts = [];
+      opts.push(`<option value="selected">Currently ticked subjects (${selectedCount})</option>`);
+      opts.push(`<option value="all">All subjects (${total})</option>`);
+      for (let n = 2; n < total; n++) {
+        opts.push(`<option value="${n}">${n} subjects</option>`);
+      }
+      sel.innerHTML = opts.join('');
+
+      const validValues = Array.from(sel.options).map(o => o.value);
+      sel.value = validValues.includes(prevValue) ? prevValue : 'selected';
+    }
+
+    function renderRows() {
+      const maxOptions = [0, 50, 100, 150, 200, 250, 300];
+      rowsEl.innerHTML = subjects.map((s, i) => `
+        <div class="subject-block" data-id="${s.id}">
+          <div class="subject-row ${s.included ? '' : 'excluded'}">
+            <input type="checkbox" class="idx" data-id="${s.id}" ${s.included ? 'checked' : ''} title="Select this subject for the result">
+            <input class="subject-name" data-id="${s.id}" value="${s.name}" ${s.included ? '' : 'disabled'}>
+            <span class="mark-input-wrap">
+              <input class="mark" data-id="${s.id}" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="0" value="${s.mark}" ${s.included ? '' : 'disabled'}>
+              <span>/ ${s.max}</span>
+            </span>
+            <button class="remove-btn" data-id="${s.id}" title="Remove subject" ${subjects.length <= 1 ? 'disabled' : ''}>&times;</button>
+          </div>
+          <div class="max-row">
+            <span>Full marks for this subject</span>
+            <select class="subj-max" data-id="${s.id}">
+              ${maxOptions.map(v => `<option value="${v}" ${v === s.max ? 'selected' : ''}>${v}</option>`).join('')}
+            </select>
+          </div>
+          <div class="disclaimer" id="rowMsg-${s.id}"></div>
+        </div>
+      `).join('');
+      renderTargetOptions();
+    }
+
+    function hideResults() {
+      document.getElementById('results').classList.remove('open');
+      document.getElementById('seal').classList.remove('show');
+    }
+
+    const disclaimerTimeouts = {};
+    function showDisclaimer(subjId, msg) {
+      const el = document.getElementById('rowMsg-' + subjId);
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(disclaimerTimeouts[subjId]);
+      disclaimerTimeouts[subjId] = setTimeout(() => el.classList.remove('show'), 4000);
+    }
+
+    function hideDisclaimer(subjId) {
+      const el = document.getElementById('rowMsg-' + subjId);
+      if (!el) return;
+      el.classList.remove('show');
+      clearTimeout(disclaimerTimeouts[subjId]);
+    }
+
+    rowsEl.addEventListener('beforeinput', (e) => {
+      if (!e.target.classList.contains('mark')) return;
+      const el = e.target;
+      const type = e.inputType || '';
+      const subjId = parseInt(el.dataset.id, 10);
+
+      if (type.startsWith('delete') || type === 'historyUndo' || type === 'historyRedo') {
+        hideDisclaimer(subjId);
+        return;
+      }
+
+      let insertText = '';
+      if (type === 'insertFromPaste' && e.dataTransfer) {
+        insertText = e.dataTransfer.getData('text');
+      } else if (typeof e.data === 'string') {
+        insertText = e.data;
+      } else {
+        return;
+      }
+
+      if (!/^[0-9]*$/.test(insertText)) {
+        e.preventDefault();
+        return;
+      }
+
+      const start = el.selectionStart ?? el.value.length;
+      const end = el.selectionEnd ?? el.value.length;
+      const predicted = el.value.slice(0, start) + insertText + el.value.slice(end);
+      if (predicted === '') return;
+
+      const predictedNum = parseInt(predicted, 10);
+      const subj = subjects.find(s => s.id === subjId);
+      const subjMax = subj ? subj.max : 100;
+      if (!isNaN(predictedNum) && predictedNum > subjMax) {
+        e.preventDefault();
+        el.classList.remove('warn');
+        void el.offsetWidth;
+        el.classList.add('warn');
+        showDisclaimer(subjId, `⚠ The marks you're writing for "${subj ? subj.name : 'this subject'}" is invalid — it can't exceed ${subjMax}, the full marks set for this subject. That entry has been stopped.`);
+      }
+    });
+
+    rowsEl.addEventListener('input', (e) => {
+      if (!e.target.classList.contains('mark')) return;
+      const id = parseInt(e.target.dataset.id, 10);
+      const subj = subjects.find(s => s.id === id);
+      if (!subj) return;
+      subj.mark = e.target.value;
+      if (e.target.value !== '') hideDisclaimer(id);
+    });
+
+    rowsEl.addEventListener('change', (e) => {
+      const id = parseInt(e.target.dataset.id, 10);
+      const subj = subjects.find(s => s.id === id);
+      if (!subj) return;
+      if (e.target.classList.contains('idx')) {
+        subj.included = e.target.checked;
+        renderRows();
+        hideResults();
+      } else if (e.target.classList.contains('subject-name')) {
+        subj.name = e.target.value || 'Subject';
+      } else if (e.target.classList.contains('mark')) {
+        subj.mark = e.target.value;
+      } else if (e.target.classList.contains('subj-max')) {
+        subj.max = parseInt(e.target.value, 10) || 0;
+        if (subj.mark !== '' && parseFloat(subj.mark) > subj.max) {
+          subj.mark = subj.max;
+        }
+        renderRows();
+        hideResults();
+      }
+    });
+
+    rowsEl.addEventListener('click', (e) => {
+      if (e.target.classList.contains('remove-btn')) {
+        const id = parseInt(e.target.dataset.id, 10);
+        subjects = subjects.filter(s => s.id !== id);
+        renderRows();
+        hideResults();
+      }
+    });
+
+    document.getElementById('addSubjectBtn').addEventListener('click', () => {
+      subjects.push({ id: nextId++, name: 'New Subject', included: true, mark: '', max: 100 });
+      renderRows();
+    });
+
+    function getGrade(percentage) {
+      if (percentage >= 90) return 'A+';
+      if (percentage >= 80) return 'A';
+      if (percentage >= 70) return 'B';
+      if (percentage >= 60) return 'C';
+      if (percentage >= 50) return 'D';
+      return 'F';
+    }
+
+    function estimatePercentile(percentage) {
+      const mean = 50;
+      const stdDev = 15;
+      const z = (percentage - mean) / stdDev;
+      const cdf = 0.5 * (1 + Math.erf(z / Math.sqrt(2)));
+      return Math.round(cdf * 100);
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', () => {
+      const included = subjects.filter(s => s.included && s.mark !== '');
+
+      if (included.length === 0) {
+        alert('Please select and fill marks for at least one subject.');
+        return;
+      }
+
+      const totalObtained = included.reduce((sum, s) => sum + parseFloat(s.mark || 0), 0);
+      const totalMax = included.reduce((sum, s) => sum + s.max, 0);
+      const average = totalObtained / included.length;
+      const percentage = (totalObtained / totalMax) * 100;
+      const percentile = estimatePercentile(percentage);
+      const grade = getGrade(percentage);
+
+      document.getElementById('totalVal').textContent = Math.round(totalObtained * 10) / 10;
+      document.getElementById('totalMaxVal').textContent = totalMax;
+      document.getElementById('avgOut').textContent = Math.round(average * 10) / 10;
+      document.getElementById('pctOut').textContent = Math.round(percentage * 10) / 10 + '%';
+      document.getElementById('percOut').textContent = percentile + 'th';
+      document.getElementById('sealGrade').textContent = grade;
+
+      const countedList = included.map(s => s.name).join(', ');
+      document.getElementById('countedList').textContent = countedList;
+
+      document.getElementById('results').classList.add('open');
+      document.getElementById('seal').classList.add('show');
+    });
+
+    document.getElementById('targetBtn').addEventListener('click', () => {
+      const pctInput = parseFloat(document.getElementById('targetPctInput').value);
+      const sel = document.getElementById('targetSubjectCount');
+      const selValue = sel.value;
+
+      if (isNaN(pctInput) || pctInput < 0 || pctInput > 100) {
+        document.getElementById('targetMsg').textContent = '⚠ Please enter a valid percentage between 0 and 100.';
+        document.getElementById('targetMsg').classList.add('show');
+        document.getElementById('targetResult').style.display = 'none';
+        return;
+      }
+
+      let countSubjects = 0;
+      if (selValue === 'selected') {
+        countSubjects = subjects.filter(s => s.included).length;
+      } else if (selValue === 'all') {
+        countSubjects = subjects.length;
+      } else {
+        countSubjects = parseInt(selValue, 10);
+      }
+
+      if (countSubjects <= 0) {
+        document.getElementById('targetMsg').textContent = '⚠ Please select at least one subject.';
+        document.getElementById('targetMsg').classList.add('show');
+        document.getElementById('targetResult').style.display = 'none';
+        return;
+      }
+
+      const subjsToUse = selValue === 'selected'
+        ? subjects.filter(s => s.included)
+        : selValue === 'all'
+        ? subjects
+        : subjects.slice(0, countSubjects);
+
+      const totalMaxMarks = subjsToUse.reduce((sum, s) => sum + s.max, 0);
+      const requiredTotal = (pctInput / 100) * totalMaxMarks;
+      const avgPerSubject = requiredTotal / countSubjects;
+
+      document.getElementById('targetAvgOut').textContent = Math.round(avgPerSubject * 10) / 10;
+      document.getElementById('targetDetailOut').textContent = `You need an average of ${Math.round(avgPerSubject * 10) / 10} marks per subject across ${countSubjects} subjects (total ${Math.round(requiredTotal * 10) / 10} out of ${totalMaxMarks}).`;
+
+      document.getElementById('targetMsg').classList.remove('show');
+      document.getElementById('targetResult').style.display = 'block';
+    });
+
+    renderRows();
+  </script>
+</body>
+</html>
